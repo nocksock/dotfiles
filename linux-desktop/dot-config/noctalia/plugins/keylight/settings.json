@@ -1,0 +1,5 @@
+{
+  "lightIp": "192.168.178.48",
+  "lightPort": 9123,
+  "pollInterval": 5000
+}

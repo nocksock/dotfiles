@@ -1,6 +1,8 @@
 local function apply(mode) 
     vim.schedule(function() 
-        vim.o.background = mode 
+        if not mode == nil then
+            vim.o.background = mode 
+        end
     end)
 end
 

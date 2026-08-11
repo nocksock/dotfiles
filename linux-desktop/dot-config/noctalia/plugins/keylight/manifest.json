@@ -1,0 +1,29 @@
+{
+  "id": "keylight",
+  "name": "Key Light",
+  "version": "1.0.0",
+  "minNoctaliaVersion": "4.0.0",
+  "author": "Nils Riedemann",
+  "license": "MIT",
+  "description": "Control an Elgato Key Light: toggle from the bar, adjust brightness and color temperature from a panel.",
+  "tags": [
+    "Bar",
+    "Panel"
+  ],
+  "entryPoints": {
+    "main": "Main.qml",
+    "barWidget": "BarWidget.qml",
+    "panel": "Panel.qml",
+    "settings": "Settings.qml"
+  },
+  "dependencies": {
+    "plugins": []
+  },
+  "metadata": {
+    "defaultSettings": {
+      "lightIp": "192.168.178.122",
+      "lightPort": 9123,
+      "pollInterval": 5000
+    }
+  }
+}

@@ -126,7 +126,7 @@ hl.bind("SUPER + P", hl.dsp.window.pseudo())
 hl.bind("SUPER + CTRL + P", hl.dsp.window.fullscreen_state({ internal = -1, client = 2 }))
 
 -- Workspace management
-for i = 2, 8 do
+for i = 1, 9 do
     hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }))
     hl.bind("SUPER + CTRL + " .. i, hl.dsp.window.move({ workspace = i }))
 end
@@ -137,12 +137,12 @@ local monitors = require("lua.monitors")
 local notify = function(text)
     hl.notification.create({ timeout = 1000, text = text })
 end
-
-hl.bind("SUPER + Grave", function ()
+local toggle_aside = function ()
     if monitors.is_connected(monitors.DELL) then
-        hl.dispatch(hl.dsp.focus({ workspace = "s1" }))
         local current = hl.get_active_workspace()
+
         local dell = hl.get_monitor("desc:" .. monitors.DELL)
+        hl.dispatch(hl.dsp.focus({ workspace = "s1", monitor = dell }))
         local workspace = hl.get_active_workspace(dell)
 
         if workspace == nil then
@@ -150,24 +150,24 @@ hl.bind("SUPER + Grave", function ()
             return
         end
 
-        if workspace.name == "9" then
+        if not current then
+            notify("No active workspace on current monitor")
+            return
+        end
+            notify("current" .. current.name)
+
+        if workspace.name == "9" or current.name == "9" then
             hl.dispatch(hl.dsp.focus({ workspace = "0" }))
         else
             hl.dispatch(hl.dsp.focus({ workspace = "9" }))
         end
 
         hl.dispatch(hl.dsp.focus({ workspace = current }))
-
-
-        -- hl.notification.create({ timeout = 1000, text = active.name })
-        -- if active.name == "1" then
-        --     hl.dispatch(hl.dsp.focus({ workspace = "2" }))
-        -- else
-        --     hl.dispatch(hl.dsp.focus({ workspace = "1" }))
-        -- end
     end
-end)
+end
 
+hl.bind("SUPER + Grave", toggle_aside)
+hl.bind("SUPER + Escape", toggle_aside) -- same location on the k6
 
 -- next workspace
 hl.bind("SUPER + BracketRight", hl.dsp.focus({ workspace = "+1" }))
@@ -254,5 +254,5 @@ hl.bind("switch:off:Lid Switch",
     { locked = true })
 
 hl.bind("SUPER + Tab", function()
-    hl.dispatch(hl.dsp.focus({workspace = "+1"}))    -- Change focus to another window
+    hl.dispatch(hl.dsp.focus({workspace = "next"}))    -- Change focus to another window
 end)

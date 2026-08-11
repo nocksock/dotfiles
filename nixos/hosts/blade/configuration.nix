@@ -27,7 +27,7 @@
 
     libreoffice
     localsend
-    freecad
+    # freecad
   ];
 
   services.flatpak.enable = true;
@@ -46,6 +46,11 @@
     gamescopeSession.enable = true;
   };
   programs.gamemode.enable = true;
+
+  services.wivrn.config.enable = true;
+  services.wivrn.openFirewall = true;
+  services.wivrn.autoStart = true;
+
 
   hardware.openrazer.enable = true;
   hardware.openrazer.users = ["nr"];

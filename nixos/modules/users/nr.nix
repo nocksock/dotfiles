@@ -6,6 +6,7 @@
     extraGroups = ["networkmanager" "openrazer" "wheel" "video" "input" "docker"];
   };
 
+
   home-manager.users.nr = {
     imports = [
       ../cli.nix
@@ -16,5 +17,6 @@
       "electron-39.8.10"
     ];
     home.stateVersion = "25.05";
+
   };
 }

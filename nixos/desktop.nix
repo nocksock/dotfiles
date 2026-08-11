@@ -113,9 +113,11 @@
     hyprlock
     hypridle
     hyprpicker
+    hyprsunset
+    hyprpolkitagent
+
     grimblast
     gpu-screen-recorder
-    hyprsunset
   ];
 
 

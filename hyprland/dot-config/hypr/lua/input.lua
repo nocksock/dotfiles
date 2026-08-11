@@ -7,7 +7,6 @@ hl.config({
         kb_model   = "",
         kb_rules   = "",
         kb_options = "ctrl:nocaps",
-        -- kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin",
 
         follow_mouse     = 2,
         numlock_by_default = true,
@@ -30,10 +29,11 @@ hl.config({
     cursor = {
         persistent_warps         = true,
         warp_on_change_workspace = true,
-        -- NVIDIA: avoid the stale hardware-cursor plane left by GNOME/GDM
-        -- showing as a frozen second cursor. Software cursors are composited
-        -- into Hyprland's own framebuffer, so no separate HW plane can ghost.
-        no_hardware_cursors      = true,
+        -- Must stay false: GDM's greeter leaves its cursor programmed in the
+        -- NVIDIA hardware-cursor plane (HDMI output), and with software
+        -- cursors Hyprland never claims/clears that plane, so the greeter
+        -- cursor stays frozen on screen as a second "ghost" cursor.
+        no_hardware_cursors      = false,
     },
 })
 
@@ -43,3 +43,12 @@ hl.device({
     natural_scroll = false,
     sensitivity    = -0.8,
 })
+
+hl.device({
+    name = "keychron-keychron-k6-pro",
+    kb_options = "ctrl:nocaps"
+})
+
+hl.device({ name = "razer-razer-blade-1", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })
+hl.device({ name = "razer-razer-blade-2", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })
+hl.device({ name = "razer-razer-blade-3", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })

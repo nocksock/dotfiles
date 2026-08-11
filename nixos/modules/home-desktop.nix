@@ -162,22 +162,39 @@ in {
         };
       };
 
-      waybar = {
+      noctalia = {
         Unit = {
-          Description = "Waybar status bar";
+          Description = "Noctalia theme manager";
           PartOf = ["graphical-session.target"];
           After = ["graphical-session.target"];
         };
         Service = {
           Type = "simple";
-          ExecStart = "${servicesDir}/waybar/run";
-          Restart = "always";
+          ExecStart = "${servicesDir}/noctalia/run";
+          Restart = "on-failure";
           RestartSec = 3;
         };
         Install = {
           WantedBy = ["graphical-session.target"];
         };
       };
+
+      # waybar = {
+      #   Unit = {
+      #     Description = "Waybar status bar";
+      #     PartOf = ["graphical-session.target"];
+      #     After = ["graphical-session.target"];
+      #   };
+      #   Service = {
+      #     Type = "simple";
+      #     ExecStart = "${servicesDir}/waybar/run";
+      #     Restart = "always";
+      #     RestartSec = 3;
+      #   };
+      #   Install = {
+      #     WantedBy = ["graphical-session.target"];
+      #   };
+      # };
 
       mako = {
         Unit = {
@@ -300,7 +317,7 @@ in {
         # Password managers
         _1password-cli
         _1password-gui
-        bitwarden-desktop
+        # bitwarden-desktop
 
         # Creative apps (GPU apps in nvidiaPackages below)
         gimp
@@ -308,11 +325,10 @@ in {
 
         # Communication
         discord
-        teams-for-linux
         beeper
 
         # Other apps
-        zeal
+        # zeal
         obsidian
         cider-2
         syncthing

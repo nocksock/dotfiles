@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Adjusted for NixOS: binds /nix/store and friends, and only binds paths that exist.
+
+set -euo pipefail
+
+APP="$1"
+shift
+
+BINDS=()
+ro() { [ -e "$1" ] && BINDS+=(--ro-bind "$1" "$1"); return 0; }
+rw() { [ -e "$1" ] && BINDS+=(--bind "$1" "$1"); return 0; }
+mask() { BINDS+=(--tmpfs "$1"); }  # hide a subpath of an earlier bind
+
+# System (FHS distros; on NixOS only /usr/bin/env, /bin/sh, /lib64 exist)
+ro /usr
+ro /lib
+ro /lib64
+ro /bin
+ro /sbin
+
+# System (NixOS)
+ro /nix/store
+ro /run/current-system
+ro /run/wrappers
+ro /etc/static
+ro /etc/profiles
+ro "$HOME/.nix-profile"
+ro "$HOME/.local/state/nix"
+
+# Network & identity (ssl: TLS cert verification; passwd: ssh needs uid->name)
+ro /etc/resolv.conf
+ro /etc/ssl
+ro /etc/passwd
+
+# Git & SSH (agent socket only, not its directory)
+ro "$HOME/.ssh/known_hosts"
+ro "$HOME/.gitconfig"
+ro "$HOME/.config/git"
+[ -n "${SSH_AUTH_SOCK:-}" ] && rw "$SSH_AUTH_SOCK"
+
+# User tooling
+ro "$HOME/.nvm"
+ro "$HOME/.local"
+rw "$HOME/.npm"
+rw "$HOME/.claude"
+rw "$HOME/.claude.json"
+ro "$HOME/go/bin"
+
+# Secrets that would otherwise leak through the ~/.local bind
+mask "$HOME/.local/share/keyrings"
+mask "$HOME/.local/share/atuin"
+
+# Start from an empty environment, pass through only what apps need
+ENVS=(--clearenv)
+for var in PATH HOME USER SHELL TERM COLORTERM LANG LC_ALL SSH_AUTH_SOCK; do
+  [ -n "${!var:-}" ] && ENVS+=(--setenv "$var" "${!var}")
+done
+
+# TIOCSTI keystroke injection is only possible on kernels with the legacy sysctl on
+EXTRA=()
+[ "$(sysctl -n dev.tty.legacy_tiocsti 2>/dev/null)" = "1" ] && EXTRA+=(--new-session)
+
+exec bwrap \
+  "${BINDS[@]}" \
+  "${ENVS[@]}" \
+  "${EXTRA[@]}" \
+  --bind "$PWD" "$PWD" \
+  --tmpfs /tmp \
+  --proc /proc \
+  --dev /dev \
+  --unshare-all \
+  --share-net \
+  --die-with-parent \
+  --chdir "$PWD" \
+  "$(command -v "$APP")" "$@"
