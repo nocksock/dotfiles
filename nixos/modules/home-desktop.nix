@@ -34,31 +34,6 @@
     exec = "${pkgs.appimage-run}/bin/appimage-run ${appImage}";
   };
 
-  # Wrap a package to use NVIDIA GPU via PRIME offload
-  wrapWithNvidia = pkg:
-    pkgs.symlinkJoin {
-      name = "${pkg.pname or pkg.name}-nvidia";
-      paths = [pkg];
-      buildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        for bin in $out/bin/*; do
-          if [ -f "$bin" ] && [ -x "$bin" ]; then
-            wrapProgram "$bin" \
-              --set __NV_PRIME_RENDER_OFFLOAD 1 \
-              --set __VK_LAYER_NV_optimus NVIDIA_only \
-              --set __GLX_VENDOR_LIBRARY_NAME nvidia
-          fi
-        done
-      '';
-    };
-
-  # Packages that should use the NVIDIA GPU by default
-  nvidiaPackages = [
-    (wrapWithNvidia pkgs.ollama)
-    (wrapWithNvidia pkgs.blender)
-    (wrapWithNvidia pkgs.darktable)
-    (wrapWithNvidia pkgs.krita)
-  ];
 in {
   imports = [
     inputs.vicinae.homeManagerModules.default
@@ -224,11 +199,6 @@ in {
           ExecStart = "${pkgs.ollama}/bin/ollama serve";
           Restart = "always";
           RestartSec = 3;
-          Environment = [
-            "__NV_PRIME_RENDER_OFFLOAD=1"
-            "__VK_LAYER_NV_optimus=NVIDIA_only"
-            "__GLX_VENDOR_LIBRARY_NAME=nvidia"
-          ];
         };
         Install = {
           WantedBy = ["default.target"];
@@ -319,19 +289,23 @@ in {
         _1password-gui
         # bitwarden-desktop
 
-        # Creative apps (GPU apps in nvidiaPackages below)
+        # Creative apps
         gimp
         digikam
+        blender
+        darktable
+        krita
 
         # Communication
         discord
         beeper
 
         # Other apps
-        # zeal
+        ollama
         obsidian
         cider-2
         syncthing
+        nextcloud-client
         icloudpd
         wl-mirror
         appimage-run
@@ -342,8 +316,7 @@ in {
         # libraries, file formats
         libheif
         pnpm
-      ]
-      ++ nvidiaPackages;
+      ];
 
     fonts.fontconfig = {
       enable = true;

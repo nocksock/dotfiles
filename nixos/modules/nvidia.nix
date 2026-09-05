@@ -1,29 +1,13 @@
-# NVIDIA GPU configuration with PRIME offload (AMD iGPU + NVIDIA dGPU)
-{ pkgs, ... }: {
+# NVIDIA GPU configuration, default driver settings
+{...}: {
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = ["nvidia"];
 
-  hardware.nvidia = {
-    # Use open kernel modules (good support for RTX 50-series)
-    open = true;
+  # Must be set explicitly; open kernel modules are the right choice for RTX 50-series
+  hardware.nvidia.open = true;
 
-    # Enable nvidia-settings GUI tool
-    nvidiaSettings = true;
-
-    # CRITICAL: Enable kernel modesetting (required for Wayland)
-    modesetting.enable = true;
-
-    # CRITICAL: Enable power management (fixes suspend/resume)
-    powerManagement.enable = true;
-
-    # Configure PRIME offload (AMD primary, NVIDIA on-demand)
-    prime = {
-      offload.enable = true;
-      offload.enableOffloadCmd = true;
-
-      # PCI Bus IDs (c4:00.0 = 196:0:0, c5:00.0 = 197:0:0 in decimal)
-      nvidiaBusId = "PCI:196:0:0";
-      amdgpuBusId = "PCI:197:0:0";
-    };
-  };
+  # Preserve VRAM across suspend (NVreg_PreserveVideoMemoryAllocations +
+  # nvidia-suspend/resume services). Without this the driver drops all
+  # allocations on lid-close suspend and Hyprland aborts on resume (Xid 13).
+  hardware.nvidia.powerManagement.enable = true;
 }
