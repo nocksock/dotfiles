@@ -130,7 +130,7 @@ for i = 1, 9 do
     hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }))
     hl.bind("SUPER + CTRL + " .. i, hl.dsp.window.move({ workspace = i }))
 end
-hl.bind("SUPER + SHIFT + Grave", hl.dsp.focus({ workspace = "9" }))
+
 
 local monitors = require("lua.monitors")
 
@@ -139,7 +139,7 @@ local notify = function(text)
 end
 local toggle_aside = function ()
     if monitors.is_connected(monitors.DELL) then
-        local current = hl.get_active_workspace()
+        local previous = hl.get_active_workspace()
 
         local dell = hl.get_monitor("desc:" .. monitors.DELL)
         hl.dispatch(hl.dsp.focus({ workspace = "s1", monitor = dell }))
@@ -150,19 +150,20 @@ local toggle_aside = function ()
             return
         end
 
-        if not current then
+        if not previous then
             notify("No active workspace on current monitor")
             return
         end
-            notify("current" .. current.name)
 
-        if workspace.name == "9" or current.name == "9" then
-            hl.dispatch(hl.dsp.focus({ workspace = "0" }))
+        if workspace.name == "2" then
+            hl.dispatch(hl.dsp.focus({ workspace = 1 }))
         else
-            hl.dispatch(hl.dsp.focus({ workspace = "9" }))
+            hl.dispatch(hl.dsp.focus({ workspace = 2 }))
         end
 
-        hl.dispatch(hl.dsp.focus({ workspace = current }))
+        if not (previous.name == "2" or previous.name == "1") then
+            hl.dispatch(hl.dsp.focus({ workspace = previous.name }))
+        end
     end
 end
 

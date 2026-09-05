@@ -54,6 +54,26 @@ hl.window_rule({
     suppress_event = "screenrecord",
 })
 
+-- Workspace assignments (fallback for autostart exec rules, which can lose
+-- track of flatpak/Chromium windows when the launcher process detaches)
+hl.window_rule({
+    name  = "fastmail-workspace",
+    match = { class = "^fastmail$" },
+    workspace = "1 silent",
+})
+
+hl.window_rule({
+    name  = "zen-workspace",
+    match = { class = "^app\\.zen_browser\\.zen$" },
+    workspace = "2 silent",
+})
+
+hl.window_rule({
+    name  = "spotify-workspace",
+    match = { class = "^Spotify$" },
+    workspace = "special:notes silent",
+})
+
 -- Gradia screenshot editor
 hl.window_rule({
     name  = "gradia-float-pin",

@@ -5,14 +5,11 @@ local monitors = require("lua.monitors")
 
 -- Monitor-specific workspaces
 hl.workspace_rule({ workspace = "1", monitor = "desc:" .. monitors.DELL, persistent = true })
-hl.workspace_rule({ workspace = "2", monitor = "desc:" .. monitors.LG, persistent = true })
+hl.workspace_rule({ workspace = "2", monitor = "desc:" .. monitors.DELL, persistent = true })
 hl.workspace_rule({ workspace = "3", monitor = "desc:" .. monitors.LG, persistent = true })
 hl.workspace_rule({ workspace = "4", monitor = "desc:" .. monitors.LG,   persistent = true })
-hl.workspace_rule({ workspace = "5", monitor = "desc:" .. monitors.LAPTOP,   persistent = true })
+hl.workspace_rule({ workspace = "5", monitor = "desc:" .. monitors.LG,   persistent = true })
 hl.workspace_rule({ workspace = "6", monitor = "desc:" .. monitors.LAPTOP,   persistent = true })
-
-hl.workspace_rule({ workspace = "9", monitor = "desc:" .. monitors.DELL, persistent = true })
-hl.workspace_rule({ workspace = "0", monitor = "desc:" .. monitors.DELL, persistent = true })
 
 -- Gap rules for visible workspaces
 hl.workspace_rule({ workspace = "w[v1]",         gaps_in = theme.SPACE_LG, gaps_out = theme.SPACE_MD })
