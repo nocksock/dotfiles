@@ -213,6 +213,15 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl --device=amdgpu_
 hl.bind("SUPER + F8", hl.dsp.exec_cmd("brightnessctl --device=amdgpu_bl1 set 10%"))
 hl.bind("SUPER + F9", hl.dsp.exec_cmd("brightnessctl --device=amdgpu_bl1 set 50%"))
 
+-- Keyboard backlight (openrazer sysfs via ~/.local/bin/kbd-light).
+-- The Fn keys appear to be handled by the keyboard firmware already; if they
+-- turn out not to be, uncomment the XF86 binds.
+hl.bind("SUPER + F10", hl.dsp.exec_cmd("kbd-light toggle"), { locked = true })
+hl.bind("SUPER + F11", hl.dsp.exec_cmd("kbd-light down"), { locked = true, repeating = true })
+hl.bind("SUPER + F12", hl.dsp.exec_cmd("kbd-light up"), { locked = true, repeating = true })
+-- hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("kbd-light down"), { locked = true, repeating = true })
+-- hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd("kbd-light up"), { locked = true, repeating = true })
+
 -- Media control
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

@@ -1,0 +1,61 @@
+#!/usr/bin/env sh
+# Keyboard backlight control for Razer laptops via the openrazer kernel
+# driver's sysfs (matrix_brightness, 0-255). Writes directly instead of going
+# through openrazer-daemon/polychromatic so it works from a keybind with no
+# D-Bus round trip. Needs membership in the "openrazer" group.
+#
+#   kbd-light get          print brightness in percent
+#   kbd-light set <pct>    set brightness (0-100)
+#   kbd-light up [step]    raise by step percent (default 10)
+#   kbd-light down [step]  lower by step percent (default 10)
+#   kbd-light toggle       off <-> last non-zero level
+set -eu
+
+STATE="${XDG_RUNTIME_DIR:-/tmp}/kbd-light.last"
+DEFAULT_STEP=10
+RAW_MAX=255
+
+# --- device ------------------------------------------------------------------
+
+device() {
+    for f in /sys/bus/hid/drivers/razerkbd/*/matrix_brightness; do
+        [ -w "$f" ] && { echo "$f"; return 0; }
+    done
+    echo "kbd-light: no writable razerkbd matrix_brightness found" >&2
+    return 1
+}
+
+# --- value math --------------------------------------------------------------
+
+clamp() { # clamp <n> <min> <max>
+    [ "$1" -lt "$2" ] && { echo "$2"; return; }
+    [ "$1" -gt "$3" ] && { echo "$3"; return; }
+    echo "$1"
+}
+
+raw_to_pct() { echo $(( ($1 * 100 + RAW_MAX / 2) / RAW_MAX )); }
+pct_to_raw() { echo $(( ($1 * RAW_MAX + 50) / 100 )); }
+
+# --- io ----------------------------------------------------------------------
+
+get() { raw_to_pct "$(cat "$(device)")"; }
+
+put() { # put <pct>
+    pct=$(clamp "$1" 0 100)
+    pct_to_raw "$pct" > "$(device)"
+    [ "$pct" -gt 0 ] && echo "$pct" > "$STATE"
+    echo "$pct"
+}
+
+last_on() { cat "$STATE" 2>/dev/null || echo 50; }
+
+# --- commands ----------------------------------------------------------------
+
+case "${1:-get}" in
+    get)    get ;;
+    set)    put "${2:?usage: kbd-light set <pct>}" ;;
+    up)     put $(( $(get) + ${2:-$DEFAULT_STEP} )) ;;
+    down)   put $(( $(get) - ${2:-$DEFAULT_STEP} )) ;;
+    toggle) if [ "$(get)" -gt 0 ]; then put 0; else put "$(last_on)"; fi ;;
+    *)      sed -n '2,11p' "$0" >&2; exit 2 ;;
+esac

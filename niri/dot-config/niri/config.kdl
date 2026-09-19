@@ -394,6 +394,10 @@ binds {
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--device=amdgpu_bl1" "set" "10%-"; }
     Mod+F8 allow-when-locked=true { spawn-sh "brightnessctl --device=amdgpu_bl1 set 10%"; }
     Mod+F9 allow-when-locked=true { spawn-sh "brightnessctl --device=amdgpu_bl1 set 50%"; }
+    // Keyboard backlight (openrazer sysfs via ~/.local/bin/kbd-light)
+    Mod+F10 allow-when-locked=true hotkey-overlay-title="Keyboard light: toggle" { spawn "kbd-light" "toggle"; }
+    Mod+F11 allow-when-locked=true hotkey-overlay-title="Keyboard light: dim" { spawn "kbd-light" "down"; }
+    Mod+F12 allow-when-locked=true hotkey-overlay-title="Keyboard light: brighten" { spawn "kbd-light" "up"; }
 
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }

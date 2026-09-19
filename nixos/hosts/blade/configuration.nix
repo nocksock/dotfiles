@@ -28,6 +28,8 @@
     libreoffice
     localsend
     # freecad
+
+    polychromatic # razer keyboard backlight / RGB (needs hardware.openrazer)
   ];
 
   services.flatpak.enable = true;
@@ -52,6 +54,9 @@
   services.wivrn.autoStart = true;
 
 
+  # Keyboard backlight / RGB. The module also ships the D-Bus activated user
+  # daemon (openrazer-daemon.service); polychromatic (in systemPackages above)
+  # is the GUI/CLI frontend for it.
   hardware.openrazer.enable = true;
   hardware.openrazer.users = ["nr"];
   services.thermald.enable = false;  # Disabled: thermald is for Intel CPUs, this system has AMD
