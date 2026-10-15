@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "light_ip": {
+      "label": "Light IP address",
+      "description": "IPv4 address of the Key Light on your network"
+    },
+    "light_port": {
+      "label": "Port",
+      "description": "Elgato API port (default 9123)"
+    },
+    "poll_interval": {
+      "label": "Poll interval (ms)",
+      "description": "How often to refresh the light state"
+    }
+  },
+  "ui": {
+    "title": "Key Light",
+    "on": "On",
+    "off": "Off",
+    "offline": "Offline",
+    "power": "Power",
+    "brightness": "Brightness",
+    "temperature": "Temperature",
+    "warm_cool": "warm ← → cool",
+    "unreachable": "Key Light is not reachable at {address}. It keeps being polled and will reappear when back online.",
+    "tooltip_offline": "Key Light: offline",
+    "scroll": "Scroll",
+    "scroll_hint": "warmer / cooler"
+  }
+}

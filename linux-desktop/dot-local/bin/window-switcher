@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+# Searchable window switcher for Hyprland, built on fuzzel.
+# Lists windows most recently used first (the focused one last), with the app
+# icon, title, class and workspace; focuses the picked one.
+set -eu
+
+clients=$(hyprctl -j clients | jq -c '
+    [.[] | select(.mapped)]
+    | sort_by(if .focusHistoryID == 0 then 1e9 else .focusHistoryID end)')
+
+choice=$(printf '%s' "$clients" \
+    | jq -r '.[] | "\(.title)  ·  \(.class)  ·  \(.workspace.name)\u0000icon\u001f\(.class)"' \
+    | fuzzel --dmenu --index --only-match --prompt "window > " --width 80) || exit 0
+
+address=$(printf '%s' "$clients" | jq -r --argjson i "$choice" '.[$i].address')
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null

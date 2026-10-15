@@ -110,13 +110,10 @@
     brightnessctl
     powertop
 
-    hyprlock
-    hypridle
     hyprpicker
     hyprsunset
     hyprpolkitagent
 
-    grimblast
     gpu-screen-recorder
   ];
 

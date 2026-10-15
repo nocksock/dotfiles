@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+# Launch Handy (speech-to-text) from its AppImage, or forward flags such as
+# --toggle-transcription / --cancel to the already running instance.
+# Handy's own global shortcut cannot grab keys under Wayland, so Hyprland
+# binds a key to `handy --toggle-transcription` instead.
+set -eu
+
+# Highest-versioned Handy_*.AppImage, preferring ~/.local/bin over ~/Downloads.
+find_appimage() {
+    for dir in "$HOME/.local/bin" "$HOME/Downloads"; do
+        app=$(ls -1v "$dir"/Handy_*.AppImage 2>/dev/null | tail -n1) || true
+        [ -n "$app" ] && { printf '%s\n' "$app"; return 0; }
+    done
+    return 1
+}
+
+fail() {
+    notify-send -u critical "Handy" "$1" 2>/dev/null || true
+    printf 'handy: %s\n' "$1" >&2
+    exit 1
+}
+
+app=$(find_appimage) || fail "No Handy_*.AppImage found in ~/.local/bin or ~/Downloads"
+exec appimage-run "$app" "$@"

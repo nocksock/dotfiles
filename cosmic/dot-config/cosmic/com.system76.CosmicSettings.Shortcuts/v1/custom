@@ -29,7 +29,7 @@
 
     (modifiers: [Super, Alt], key: "c"): Spawn("clipboard-history"),
 
-    (modifiers: [Super, Ctrl], key: "b"): Spawn("Brave"),
+    (modifiers: [Super, Ctrl], key: "b"): Spawn("zen"),
     (modifiers: [Super, Ctrl], key: "d"): Spawn("kitty -1 lazydocker"),
     (modifiers: [Super, Ctrl], key: "t"): Spawn("Teams"),
     (modifiers: [Super, Ctrl], key: "w"): Spawn("whatsapp"),

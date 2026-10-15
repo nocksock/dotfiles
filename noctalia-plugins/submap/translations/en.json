@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "hints_file": {
+      "label": "Hints file",
+      "description": "JSON written by the Hyprland config: { submap = { title, keys = { { key, label } }, footer } }"
+    }
+  },
+  "ui": {
+    "escape": "esc cancel",
+    "no_hints": "No hints for this submap"
+  }
+}

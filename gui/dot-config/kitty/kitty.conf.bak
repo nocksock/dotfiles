@@ -25,8 +25,8 @@ macos_traditional_fullscreen yes
 # Font Settings {{{
 
 macos_thicken_font  0.0
-font_size           11.0
-adjust_line_height  130%
+font_size           10.0
+adjust_line_height  140%
 adjust_column_width 100%
 adjust_baseline     0
 
@@ -75,11 +75,10 @@ adjust_baseline     0
 # bold_font        Envy Code R Bold
 # italic_font      Envy Code R Italic
 # bold_italic_font Envy Code R Bold Italic
-
-font_family      Rec Mono Semicasual
-bold_font        auto
-italic_font      auto
-bold_italic_font auto
+# font_family      Rec Mono Semicasual
+# bold_font        auto
+# italic_font      auto
+# bold_italic_font auto
 
 # font_family      Rec Mono Duotone Regular
 # bold_font        Rec Mono Duotone Bold
@@ -171,8 +170,6 @@ map                 kitty_mod+c copy_to_clipboard
 
 # Shortcuts to make kitty behave similar to most applications.
 
-map cmd+n            new_os_window
-map cmd+t            new_os_window_with_cwd
 
 map kitty_mod+k combine : clear_terminal scrollback active : send_text normal \x0c
 map kitty_mod+opt+s        no_op
@@ -184,14 +181,12 @@ map kitty_mod+shift+[      kitten smart_tab.py previous_tab cmd+shift+[
 map kitty_mod+shift+]      kitten smart_tab.py next_tab  cmd+shift+]
 
 map kitty_mod+opt+t        launch --type=tab --location=after --title="tmux" zsh -c "tmux attach"
-map kitty_mod+n            new_os_window
-map kitty_mod+t            new_os_window_with_cwd
+map kitty_mod+n            new_os_window_with_cwd
 
 map kitty_mod+o            launch --type=overlay --title="choose project" kitty-qp tab
 map kitty_mod+shift+o     launch --type=overlay --title="choose project" zsh -c qufo tab
 
 map kitty_mod+enter        launch --location=vsplit --cwd=current
-map kitty_mod+enter  new_os_window
 
 # this is usually whatever script etc I'm working on
 map kitty_mod+equal change_font_size current +1.0
@@ -370,13 +365,3 @@ map ctrl+q>y>h  show_kitty_doc overview
 
 # }}}
 # }}}
-
-# # BEGIN_KITTY_FONTS
-font_family      IBM Plex Mono
-# # bold_font      family="IBM Plex Mono Bold"
-# italic_font      auto
-# bold_italic_font auto
-# # END_KITTY_FONTS
-
-background_opacity 1
-# sync_to_monitor no

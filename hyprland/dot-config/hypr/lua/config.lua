@@ -51,10 +51,37 @@ hl.config({
         preserve_split = true,
     },
 
+    master = {
+        new_status = "slave",
+        orientation = "left",
+        slave_count_for_center_master = 0,
+        mfact = 0.66,
+    },
+
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
+        middle_click_paste      = false,
     },
+
+    group = {
+        col = {
+            border_active = theme.COLOR.LILAC_200,
+            border_inactive = theme.COLOR.STONE_800,
+        },
+        groupbar = {
+            font_size = 12,
+            gaps_in = 8,
+            rounding = 2,
+            text_offset = 6,
+            font_family = "Rec Mono Casual",
+            font_weight_active = "bold",
+            col  = {
+                active = theme.COLOR.LILAC_200,
+                inactive = theme.COLOR.STONE_800,
+            }
+        }
+    }
 })
 
 -- Animation curves

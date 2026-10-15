@@ -1,5 +1,5 @@
 --- Show relative date hints inline for datestamps
---- Detects dates in YYYY-MM-DD format and shows virtual text like "2 days ago"
+--- Detects dates in YYYY-MM-DD format and shows virtual text like "Monday, 2 days ago"
 
 local ns_id = vim.api.nvim_create_namespace('relative_dates')
 
@@ -14,6 +14,10 @@ local config = {
   update_interval = 60000, -- 1 minute
   -- Highlight group for virtual text
   hl_group = 'Comment',
+  -- Show the name of the weekday (e.g. "Monday") before the relative text
+  show_day_name = true,
+  -- Only show hints on the line the cursor is on
+  cursor_line_only = true,
 }
 
 --- Parse a date string and return timestamp
@@ -78,6 +82,9 @@ end
 --- Update relative date hints for a buffer
 --- @param bufnr number buffer number
 local function update_buffer(bufnr)
+  if bufnr == 0 then
+    bufnr = vim.api.nvim_get_current_buf()
+  end
   if not vim.api.nvim_buf_is_valid(bufnr) then
     return
   end
@@ -89,10 +96,20 @@ local function update_buffer(bufnr)
     return
   end
 
-  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  local first, last = 0, -1
+  if config.cursor_line_only then
+    if bufnr ~= vim.api.nvim_get_current_buf() then
+      return
+    end
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    first, last = row - 1, row
+  end
+
+  local lines = vim.api.nvim_buf_get_lines(bufnr, first, last, false)
   local now = os.time()
 
-  for lnum, line in ipairs(lines) do
+  for i, line in ipairs(lines) do
+    local lnum = first + i
     for _, pattern_def in ipairs(config.patterns) do
       local start_col = 1
       while true do
@@ -102,6 +119,9 @@ local function update_buffer(bufnr)
         local date_time = parse_date(year, month, day)
         if date_time then
           local relative_text = format_relative(date_time, now)
+          if config.show_day_name then
+            relative_text = os.date('%A', date_time) .. ', ' .. relative_text
+          end
 
           vim.api.nvim_buf_set_extmark(bufnr, ns_id, lnum - 1, e, {
             virt_text = { { ' (' .. relative_text .. ')', config.hl_group } },
@@ -120,8 +140,9 @@ end
 local function setup_autocmds()
   local group = vim.api.nvim_create_augroup('RelativeDates', { clear = true })
 
-  -- Update on buffer enter and text change
-  vim.api.nvim_create_autocmd({ 'BufEnter', 'TextChanged', 'TextChangedI' }, {
+  -- Update on buffer enter, cursor movement and text change
+  vim.api.nvim_create_autocmd(
+    { 'BufEnter', 'CursorMoved', 'CursorMovedI', 'TextChanged', 'TextChangedI' }, {
     group = group,
     callback = function(args)
       update_buffer(args.buf)

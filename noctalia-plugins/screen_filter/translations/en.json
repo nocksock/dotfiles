@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "script": {
+      "label": "display-filter script",
+      "description": "Script that lists, applies and edits the Hyprland screen shaders"
+    },
+    "default_shader": {
+      "label": "Default shader",
+      "description": "Shader used by the toggle until another one has been picked"
+    }
+  },
+  "ui": {
+    "title": "Screen filter",
+    "off": "off",
+    "enabled": "Enabled",
+    "shader": "Shader",
+    "no_params": "This shader has no tunable constants.",
+    "no_shaders": "No shaders found.",
+    "click": "Click",
+    "click_hint": "toggle {name}",
+    "right_click": "Right click",
+    "right_click_hint": "tune"
+  }
+}

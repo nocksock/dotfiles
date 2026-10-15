@@ -1,0 +1,127 @@
+#!/usr/bin/env sh
+# Full-screen color filters (Hyprland screen shaders) from ~/.config/hypr/shaders.
+#
+# Usage:
+#   display-filter                 fuzzel picker ("off" first, active marked)
+#   display-filter NAME            toggle NAME (picking the active one turns it off)
+#   display-filter off             disable
+#   display-filter set NAME        enable NAME (re-applies if already active)
+#   display-filter status          print active NAME, or "off"
+#   display-filter list            print available NAMEs
+#   display-filter params NAME     print tunable constants of NAME, one per line:
+#                                  KEY<TAB>VALUE<TAB>MIN<TAB>MAX<TAB>DESCRIPTION
+#                                  (from `const float KEY = VALUE; // [MIN, MAX] DESCRIPTION`)
+#   display-filter param NAME KEY VALUE
+#                                  rewrite KEY in NAME's .frag and re-apply if active
+#
+# Shaders that use the `time` uniform only animate when Hyprland redraws the
+# whole screen every frame, so damage tracking is disabled while one of those
+# is active and restored to the default (2) afterwards.
+#
+# With damage tracking on, only changed regions are redrawn, so after removing
+# or swapping a shader the untouched parts of each (multi-buffered) output keep
+# the old shaded pixels and flash between frames. full_repaint redraws every
+# output once before damage tracking is turned back on.
+#
+# DISPLAY_FILTER_QUIET=1 skips the "on/off" notifications (the noctalia
+# screen_filter plugin shows its own state); errors still notify.
+
+dir="$HOME/.config/hypr/shaders"
+
+current_name() {
+    c=$(hyprctl getoption decoration:screen_shader | sed -n 's/^str: //p')
+    [ "$c" = "[[EMPTY]]" ] && c=""   # reported when the option was never set
+    c=${c##*/}
+    printf '%s' "${c%.frag}"
+}
+
+notify() {
+    [ -n "$DISPLAY_FILTER_QUIET" ] || notify-send -t 1500 "Screen filter" "$1"
+}
+
+set_shader() {
+    hyprctl eval "hl.config({ decoration = { screen_shader = \"$1\" } })" >/dev/null
+}
+
+set_damage_tracking() {
+    hyprctl eval "hl.config({ debug = { damage_tracking = $1 } })" >/dev/null
+}
+
+full_repaint() {
+    set_damage_tracking 0
+    sleep 0.2
+    set_damage_tracking 2
+}
+
+filter_off() {
+    set_shader ""
+    full_repaint
+    notify off
+}
+
+filter_on() {
+    file="$dir/$1.frag"
+    if [ ! -f "$file" ]; then
+        notify-send -u critical "Screen filter" "no such shader: $1"
+        exit 1
+    fi
+    # Hyprland ignores setting the same path again; clear first so edits recompile.
+    [ "$(current_name)" = "$1" ] && set_shader ""
+    set_shader "$file"
+    if grep -q 'uniform float time' "$file"; then
+        set_damage_tracking 0
+    else
+        full_repaint
+    fi
+    notify "$1"
+}
+
+list_names() {
+    for f in "$dir"/*.frag; do
+        f=${f##*/}
+        echo "${f%.frag}"
+    done
+}
+
+case "$1" in
+    status)
+        c=$(current_name); echo "${c:-off}"; exit 0 ;;
+    list)
+        list_names; exit 0 ;;
+    params)
+        file="$dir/$2.frag"
+        [ -f "$file" ] || exit 1
+        grep -E '^const float [A-Za-z_0-9]+ *= *-?[0-9.]+ *;' "$file" \
+          | sed -E 's|^const float ([A-Za-z_0-9]+) *= *(-?[0-9.]+) *; *(// *)?(\[ *(-?[0-9.]+) *, *(-?[0-9.]+) *\])? *(.*)$|\1\t\2\t\5\t\6\t\7|'
+        exit 0 ;;
+    param)
+        file="$dir/$2.frag"
+        [ -f "$file" ] || exit 1
+        case "$4" in
+            ''|*[!0-9.-]*) echo "bad value: $4" >&2; exit 1 ;;
+        esac
+        sed -i -E "s/^(const float $3 *= *)-?[0-9.]+/\1$4/" "$file"
+        [ "$(current_name)" = "$2" ] && filter_on "$2" >/dev/null 2>&1
+        exit 0 ;;
+    set)
+        filter_on "$2"; exit 0 ;;
+    off)
+        filter_off; exit 0 ;;
+esac
+
+current=$(current_name)
+
+if [ -n "$1" ]; then
+    pick="$1"
+else
+    pick=$( { echo off; list_names; } \
+      | sed "s/^$current\$/& (active)/" \
+      | fuzzel --dmenu --prompt "filter: ") || exit 0
+    pick=${pick% (active)}
+fi
+
+if [ "$pick" = off ] || [ "$pick" = "$current" ]; then
+    filter_off
+else
+    filter_on "$pick"
+fi

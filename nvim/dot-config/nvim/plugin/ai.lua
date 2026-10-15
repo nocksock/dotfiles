@@ -11,6 +11,8 @@ require("copilot").setup({
         ["*"] = false,
         ["elixir"] = true,
         ["heex"] = true,
+        ["vim"] = true,
+        ["lua"] = true,
         ["javascript"] = true
     },
 })

@@ -1,0 +1,56 @@
+# Hyprland screen shaders (red tint, CRT, Game Boy, ...) with live-tunable constants.
+#
+# All compositor logic stays in the `display-filter` script (also used by the
+# nox-menu launcher): it toggles decoration.screen_shader via `hyprctl eval`,
+# handles damage tracking for time-based shaders, and rewrites the
+# `const float KEY = VALUE; // [MIN, MAX] description` lines in the .frag files.
+#
+# service -> runs the script (one job at a time), publishes "filter" state and
+#            applies commands sent on the "cmd" channel
+# widget  -> left click toggles the selected shader, right click opens the panel
+# panel   -> enable toggle, shader picker, one slider per shader constant
+#
+# IPC: noctalia msg plugin nils/screen_filter:service all toggle|off|set <name>|status|refresh
+#      noctalia msg panel-toggle nils/screen_filter:panel
+
+id = "nils/screen_filter"
+name = "Screen Filter"
+version = "2.0.0"
+plugin_api = 24
+author = "Nils Riedemann"
+license = "MIT"
+icon = "color-filter"
+tags = ["hyprland", "shader", "display"]
+dependencies = ["hyprland"]
+description = "Toggle Hyprland screen shaders (red tint, CRT, Game Boy, ...) from the bar and tune their constants live from a panel."
+
+[[setting]]
+key = "script"
+type = "file"
+label_key = "settings.script.label"
+description_key = "settings.script.description"
+default = "~/.local/share/nox-menu/display-filter"
+
+[[setting]]
+key = "default_shader"
+type = "string"
+label_key = "settings.default_shader.label"
+description_key = "settings.default_shader.description"
+default = "red-filter"
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "screen_filter"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 400
+height = 560
+placement = "attached"
+position = "auto"
+open_near_click = true

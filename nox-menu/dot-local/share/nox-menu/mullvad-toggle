@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+# Mullvad's firewall blocks Tailscale's MagicDNS (100.100.100.100), and
+# tailscaled overwrites resolv.conf after mullvad connects, so no host resolves.
+# Disable Tailscale DNS while Mullvad is connected and restore it afterwards.
+
+if mullvad status | grep -q '^Disconnected'; then
+    tailscale set --accept-dns=false
+    if mullvad connect --wait; then
+        notify-send "Mullvad" "$(mullvad status | sed -n 's/.*Visible location: *//p')"
+    else
+        tailscale set --accept-dns=true
+        notify-send "Mullvad" "Connecting failed"
+    fi
+else
+    mullvad disconnect --wait
+    tailscale set --accept-dns=true
+    notify-send "Mullvad" "Disconnected"
+fi

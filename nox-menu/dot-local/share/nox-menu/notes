@@ -14,9 +14,37 @@ if [[ "$file" == '!!'* ]]; then
     fi
 fi
 
+# Ending with '!!' -> create file with timestamp as name in Inbox
+# !!foo/bar -> foo/bar/2024-06-15-14:30:00.md
+if [[ "$file" == *'!!' ]]; then
+    file=${file::-2}
+    timestamp=$(date +"%Y-%m-%d-%H%M%S")
+    if [[ -n "$file" ]]; then
+        file="$file/$timestamp.md"
+    else
+        file="inbox/$timestamp.md"
+    fi
+fi
+
+# if just ! is passed, create file with timestamp as name in Inbox
+if [[ "$file" == '!' ]]; then
+    timestamp=$(date +"%Y-%m-%d-%H%M%S")
+    file="inbox/$timestamp.md"
+fi
+
 # Starting with '!' is just to clear the fuzzy result, will be removed from path
 if [[ "$file" == '!'* ]]; then
     file="${file:1}"
+fi
+
+# Ending with '!' is just to clear the fuzzy result, will be removed from path
+if [[ "$file" == *'!' ]]; then
+    file="${file::-1}"
+fi
+
+# add .md, unless extension present
+if [[ ! "$file" =~ \.[a-zA-Z0-9]+$ ]]; then
+    file="$file.md"
 fi
 
 if [[ ! -f "$file" ]]; then
@@ -26,7 +54,7 @@ if [[ ! -f "$file" ]]; then
 fi
 
 # note: no exec so we can clean up after nvim exits
-niri-split nvim "$file"
+kitty -1 nvim "${file}" >& /dev/null &
 
 # clean up if file is empty
 if [[ ! -s "$file" && "$created_file" == true ]]; then

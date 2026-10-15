@@ -6,12 +6,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    quickshell = {
-      url = "github:outfoxxed/quickshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
+      url = "github:noctalia-dev/noctalia/v5.2.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix = {
@@ -67,6 +63,7 @@
             ./nixos/hosts/blade/configuration.nix
             ./nixos/desktop.nix
             ./nixos/modules/de/gnome.nix
+            ./nixos/modules/de/xfce.nix
             { hardware.keyboard.qmk.enable = true; }
             # System modules
             ./nixos/modules/nvidia.nix

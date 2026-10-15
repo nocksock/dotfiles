@@ -9,18 +9,12 @@ M.LG = "LG Electronics LG ULTRAWIDE 0x00012CF1"
 M.EDK = "NEC Corporation EA273WMi 77307568NB"
 M.EXTERNAL = M.LG
 
--- hl.monitor({
---     output   = "",
---     mode     = "preferred",
---     position = "auto",
---     scale    = "auto",
--- })
-
+-- Built-in display. 2880x1800 @ 1.5 -> 1920x1200 logical.
 hl.monitor({
     output   = "desc:" .. M.LAPTOP,
     mode     = "preferred",
     position = "3440x900",
-    scale    = 1.33,
+    scale    = 1.8,
 })
 
 

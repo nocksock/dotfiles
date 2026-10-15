@@ -1,0 +1,40 @@
+# Which-key style overlay for the active Hyprland submap.
+#
+# Hyprland drives it (hypr/lua/keymap.lua): on every `keybinds.submap` event it
+# opens this panel with the submap name as context, or closes it on reset. The
+# key hints live next to the submaps in keymap.lua, which writes them to
+# $XDG_RUNTIME_DIR/hypr-submap-hints.json on config load.
+#
+# The panel never takes keyboard focus, so the submap keys keep reaching Hyprland.
+#
+# IPC: noctalia msg panel-open nils/submap:panel <submap>
+#      noctalia msg panel-close nils/submap:panel
+
+id = "nils/submap"
+name = "Submap Overlay"
+version = "1.0.0"
+plugin_api = 30
+author = "Nils Riedemann"
+license = "MIT"
+icon = "keyboard"
+tags = ["hyprland", "keybinds"]
+dependencies = ["hyprland"]
+description = "Shows the keys of the active Hyprland submap while it is active."
+
+[[setting]]
+key = "hints_file"
+type = "file"
+label_key = "settings.hints_file.label"
+description_key = "settings.hints_file.description"
+default = "$XDG_RUNTIME_DIR/hypr-submap-hints.json"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 520
+height = 180
+placement = "floating"
+position = "bottom_center"
+layer = "overlay"
+keyboard_focus = "none"
+dismiss_on_outside_click = false

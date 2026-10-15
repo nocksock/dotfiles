@@ -56,7 +56,8 @@ in {
     };
 
     systemd.user.services = {
-      # Lock screen before sleep
+      # Lock screen before sleep. Skipped while Noctalia runs (Hyprland): it locks
+      # before suspend itself, so this would double-lock.
       lock-before-sleep = {
         Unit = {
           Description = "Lock screen before sleep";
@@ -64,6 +65,7 @@ in {
         };
         Service = {
           Type = "oneshot";
+          ExecCondition = "${pkgs.bash}/bin/sh -c '! ${pkgs.procps}/bin/pgrep -x noctalia'";
           ExecStart = "${pkgs.swaylock}/bin/swaylock -f";
         };
         Install = {
@@ -120,40 +122,6 @@ in {
         };
       };
 
-      icloudpd = {
-        Unit = {
-          Description = "iCloud Photos downloader";
-          After = ["network-online.target"];
-          Wants = ["network-online.target"];
-        };
-        Service = {
-          Type = "simple";
-          ExecStart = "${servicesDir}/icloudpd/run";
-          Restart = "on-failure";
-          RestartSec = 60;
-        };
-        Install = {
-          WantedBy = ["default.target"];
-        };
-      };
-
-      noctalia = {
-        Unit = {
-          Description = "Noctalia theme manager";
-          PartOf = ["graphical-session.target"];
-          After = ["graphical-session.target"];
-        };
-        Service = {
-          Type = "simple";
-          ExecStart = "${servicesDir}/noctalia/run";
-          Restart = "on-failure";
-          RestartSec = 3;
-        };
-        Install = {
-          WantedBy = ["graphical-session.target"];
-        };
-      };
-
       # waybar = {
       #   Unit = {
       #     Description = "Waybar status bar";
@@ -196,7 +164,7 @@ in {
         };
         Service = {
           Type = "simple";
-          ExecStart = "${pkgs.ollama}/bin/ollama serve";
+          ExecStart = "${pkgs.ollama-cuda}/bin/ollama serve";
           Restart = "always";
           RestartSec = 3;
         };
@@ -269,14 +237,12 @@ in {
         apple-cursor
         pkg-config
 
-        inputs.quickshell.packages.${system}.default
         inputs.noctalia.packages.${system}.default
 
         # GUI file managers & utilities
         nautilus
         gnome-font-viewer
         loupe
-        gradia
 
         # Browsers etc
         firefox
@@ -292,7 +258,7 @@ in {
         # Creative apps
         gimp
         digikam
-        blender
+        (blender.override { cudaSupport = true; })
         darktable
         krita
 
@@ -301,12 +267,11 @@ in {
         beeper
 
         # Other apps
-        ollama
+        ollama-cuda
         obsidian
         cider-2
         syncthing
         nextcloud-client
-        icloudpd
         wl-mirror
         appimage-run
         figma-linux

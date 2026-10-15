@@ -29,11 +29,14 @@ hl.config({
     cursor = {
         persistent_warps         = true,
         warp_on_change_workspace = true,
-        -- Must stay false: GDM's greeter leaves its cursor programmed in the
-        -- NVIDIA hardware-cursor plane (HDMI output), and with software
-        -- cursors Hyprland never claims/clears that plane, so the greeter
-        -- cursor stays frozen on screen as a second "ghost" cursor.
-        no_hardware_cursors      = false,
+        -- Must stay true: the HDMI output lives on the secondary (NVIDIA) GPU,
+        -- and aquamarine's cross-GPU hardware-cursor blit fails there every time
+        -- ("Backend requires blit, but cursor blit failed"). Hyprland retries the
+        -- blit on every mouse motion event, pegging a core and leaking an EGL
+        -- image per attempt. Software cursors skip that path entirely.
+        -- Known trade-off: GDM's greeter leaves its cursor in the NVIDIA cursor
+        -- plane and Hyprland won't clear it with software cursors (ghost cursor).
+        no_hardware_cursors      = true,
     },
 })
 
@@ -41,7 +44,7 @@ hl.config({
 hl.device({
     name           = "kensington-expert-wireless-tb-mouse",
     natural_scroll = false,
-    sensitivity    = -0.8,
+    sensitivity    = 0.1,
 })
 
 hl.device({
@@ -49,6 +52,14 @@ hl.device({
     kb_options = "ctrl:nocaps"
 })
 
-hl.device({ name = "razer-razer-blade-1", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })
-hl.device({ name = "razer-razer-blade-2", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })
-hl.device({ name = "razer-razer-blade-3", kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin" })
+-- Binds match keysyms through the global keymap (input.kb_options above), which
+-- lacks the alt/win swap, so the Blade's super key would match as Alt_L.
+-- resolve_binds_by_sym makes binds use this device's keymap; needed for
+-- binds on the Super_L key itself (release binds).
+for _, name in ipairs({ "razer-razer-blade-1", "razer-razer-blade-2", "razer-razer-blade-3" }) do
+    hl.device({
+        name                 = name,
+        kb_options           = "ctrl:nocaps,altwin:swap_lalt_lwin",
+        resolve_binds_by_sym = true,
+    })
+end

@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+# Screenshots through Noctalia with a per-capture mode.
+#
+#   noctalia-screenshot <copy|save|edit> <region|monitor|all>
+#
+# Noctalia's output policy is global (config.toml [shell.screenshot]: copy to
+# clipboard + pipe to "noctalia-screenshot hook"), so the mode for the next
+# capture is passed through a flag file that the hook reads:
+#   copy  clipboard only
+#   save  clipboard + PNG in [shell.screenshot].directory
+#   edit  clipboard + open in Noctalia's annotation editor
+set -eu
+
+flag="${XDG_RUNTIME_DIR:-/tmp}/noctalia-screenshot-mode"
+
+if [ "${1:-}" = hook ]; then
+    mode=$(cat "$flag" 2>/dev/null || echo copy)
+    rm -f "$flag"
+    case "$mode" in
+        save)
+            mkdir -p "$(dirname "$NOCTALIA_SCREENSHOT_PATH")"
+            cat > "$NOCTALIA_SCREENSHOT_PATH"
+            notify-send -i "$NOCTALIA_SCREENSHOT_PATH" "Screenshot saved" "$NOCTALIA_SCREENSHOT_PATH"
+            ;;
+        edit)
+            tmp=$(mktemp --suffix .png)
+            cat > "$tmp"
+            noctalia msg annotate "$tmp"
+            ;;
+        *) cat > /dev/null ;;
+    esac
+    exit 0
+fi
+
+mode="${1:?usage: noctalia-screenshot <copy|save|edit> <region|monitor|all>}"
+target="${2:?usage: noctalia-screenshot <copy|save|edit> <region|monitor|all>}"
+
+echo "$mode" > "$flag"
+case "$target" in
+    region)  noctalia msg screenshot-region ;;
+    monitor) noctalia msg screenshot-fullscreen ;;
+    all)     noctalia msg screenshot-fullscreen all ;;
+    *) echo "unknown target: $target" >&2; rm -f "$flag"; exit 1 ;;
+esac

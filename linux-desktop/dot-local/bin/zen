@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Zen Browser wrapper. Zen is only installed as a Flatpak; this gives it a
+# plain `zen` binary on PATH so $BROWSER, niri-focus-or-spawn, and cosmic
+# Spawn() can all refer to it by name. Also keeps xdg-settings from mapping
+# $BROWSER's first word ("flatpak") to an unrelated flatpak desktop file.
+exec flatpak run app.zen_browser.zen "$@"

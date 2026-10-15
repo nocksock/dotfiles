@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 
-if [[ -z $TM_PROJECTS ]]; then
-  echo "TM_PROJECTS is not set" >&2
-  exit 1
-fi
 
-for dir in "${(@s.:.)TM_PROJECTS}"; do
+[[ -r ~/.tm_projects ]] || exit 1
+TM_PROJECTS=$(<~/.tm_projects)
+[[ -n $TM_PROJECTS ]] || exit 1
+
+for dir in "${(@f)TM_PROJECTS}"; do
   dir="${dir#"${dir%%[![:space:]]*}"}"  # Trim leading whitespace
   dir="${dir%"${dir##*[![:space:]]}"}"  # Trim trailing whitespace
   dir="${dir/#\~/$HOME}"

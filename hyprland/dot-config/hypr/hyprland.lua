@@ -12,8 +12,8 @@ require("lua.input")
 require("lua.windows")
 require("lua.workspaces")
 
--- Keybindings
-require("lua.binds")
+-- Keymap
+require("lua.keymap")
 
 -- Autostart (should be last)
 require("lua.autostart")

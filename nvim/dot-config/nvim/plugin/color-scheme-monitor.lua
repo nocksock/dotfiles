@@ -1,7 +1,8 @@
 local function apply(mode) 
     vim.schedule(function() 
+    print("Applying color scheme mode: " .. mode)
         if not mode == nil then
-            vim.o.background = mode 
+            vim.cmd("set background=" .. mode)
         end
     end)
 end

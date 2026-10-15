@@ -7,6 +7,7 @@ export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export CHROMIUM_EXECUTABLE_PATH="$(which chromium-browser)"
 export N_PREFIX="$HOME/n"; 
+export PNPM_HOME="$HOME/Library/pnpm"
 
 # {{{ PATH
 
@@ -15,8 +16,6 @@ path=(
     "$HOME/bin"
     "$HOME/.local/bin"
     "$DOTDIR/bin"
-    "$HOME/.asdf/shims"
-    "$PNPM_HOME"
     "$PNPM_HOME/bin"
     "$HOME/.deno/bin"
     "$HOME/.mix/escripts"
@@ -24,6 +23,7 @@ path=(
     "$HOME/.cargo/bin"
     "$BUN_INSTALL/bin"
     "$HOME/.composer/vendor/bin"
+    "$HOME/.local/share/nox-menu"
     "/usr/local/bin" 
     "/usr/local/cuda-11.6/bin"
     "$N_PREFIX/bin"
@@ -33,6 +33,11 @@ path=(
     "/opt/homebrew/bin"
     "/opt/homebrew/sbin"
     "$path[@]"
+    # NixOS: /usr/bin only holds `env`, but flatpak's portal reuses the host
+    # PATH for nested sandboxes (flatpak-spawn --sandbox). glycin image
+    # loaders in GNOME 50 runtime run via `prlimit`, which then can't be
+    # found, so every GTK flatpak aborts on first SVG icon load.
+    "/usr/bin"
 )
 export PATH
  export NPM_CONFIG_PREFIX="$HOME/.npm-global"
@@ -55,7 +60,7 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     export LD_LIBRARY_PATH="/usr/local/cuda-11.6/lib64:$LD_LIBRARY_PATH"
     # Avoid Flatpak browser portal bug (mozilla #1981001) for CLI URL openers
     # like `mix hex.docs`. xdg-open honours $BROWSER first.
-    export BROWSER=brave
+    export BROWSER=zen
 fi
 
 # }}}
@@ -80,7 +85,6 @@ if [[ $OSTYPE == darwin* ]]; then
   test -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh \
     && source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
 
-        source $(brew --prefix asdf)/libexec/asdf.sh
 fi
 
 if [[ $OSTYPE == linux-gnu ]]; then

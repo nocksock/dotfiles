@@ -1,0 +1,165 @@
+# Noctalia v5 config (hand-written layer). GUI changes land in
+# ~/.local/state/noctalia/settings.toml and override this file.
+# Reference: https://docs.noctalia.dev/noctalia/ and example.toml in the noctalia repo.
+
+[shell]
+font_family = "IBM Plex Sans"
+# vicinae + cliphist own the clipboard
+clipboard_enabled = false
+
+# Always copies; ~/.local/bin/noctalia-screenshot decides per capture whether
+# the hook also saves (to `directory`) or opens the editor (super+s submap).
+[shell.screenshot]
+directory         = "~/Pictures/screenshots"
+save_to_file      = false
+copy_to_clipboard = true
+pipe_to_command   = true
+pipe_command      = "/home/nr/.local/bin/noctalia-screenshot hook"
+
+[shell.window_switcher]
+style = "carousel"
+mru   = true          # recent first, bound to SUPER + Tab in keymap.lua
+
+# Theme {{{
+
+[theme]
+mode             = "dark"
+source           = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[wallpaper]
+enabled   = true
+fill_mode = "crop"
+directory = "~/Pictures/Wallpapers"
+
+[wallpaper.default]
+path = "~/Pictures/Wallpapers/a_mountain_with_snow_on_it.jpg"
+
+[nightlight]
+enabled           = true
+temperature_day   = 5730
+temperature_night = 2976
+
+[location]
+address = "Hamburg"
+
+# }}}
+
+# Session {{{
+
+# Noctalia owns locking: keybinds, lid, idle, `loginctl lock-session` and
+# lock-before-suspend all go through its lock screen.
+[lockscreen]
+enabled             = true
+lock_before_suspend = true
+
+# Same as before the migration (hypridle had no active timeouts).
+[idle.behavior.lock]
+timeout = 600
+action  = "lock"
+enabled = false
+
+[idle.behavior.screen-off]
+timeout = 660
+action  = "screen_off"
+enabled = false
+
+[notification]
+enable_daemon         = true
+layer                 = "overlay"
+follow_focused_output = true
+
+[osd]
+follow_focused_output = true
+
+# }}}
+
+# Bar {{{
+
+[bar.main]
+position           = "top"
+background_opacity = 0.5
+radius             = 12
+margin_edge        = 5
+
+start  = ["workspaces", "power_profile", "cpu", "cpu-temp", "ram", "media"]
+center = ["active_window"]
+end    = ["tray", "notifications", "bluetooth", "tailscale", "battery", "clock",
+          "screen_recorder", "keylight", "screen_filter"]
+
+[widget.workspaces]
+label_source              = "name"
+max_label_chars           = 2
+labels_only_when_occupied = true
+hide_when_empty           = false
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.cpu-temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+
+[widget.media]
+artist_first       = true
+hide_when_no_media = true
+
+[widget.active_window]
+max_length = 145
+
+[widget.tray]
+pinned = ["Microsoft Teams"]
+drawer = true
+
+[widget.clock]
+format         = "{:%H:%M %a, %b %d}"
+tooltip_format = "{:%H:%M %a, %b %d}"
+
+[widget.tailscale]
+type = "davemhammer/tailscale:status"
+
+[widget.screen_recorder]
+type = "noctalia/screen_recorder:recorder"
+
+[widget.keylight]
+type = "nils/keylight:keylight"
+
+[widget.screen_filter]
+type = "nils/screen_filter:screen_filter"
+
+# }}}
+
+# Plugins {{{
+
+[plugins]
+enabled = ["noctalia/screen_recorder", "davemhammer/tailscale", "nils/keylight", "nils/screen_filter", "nils/submap"]
+
+# Declaring any source replaces the defaults, so official + community are listed too.
+[[plugins.source]]
+name     = "official"
+kind     = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled  = true
+
+[[plugins.source]]
+name     = "community"
+kind     = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled  = true
+
+# own plugins: keylight, screen_filter (ported from v4), submap (Hyprland submap overlay)
+[[plugins.source]]
+name     = "nils"
+kind     = "path"
+location = "~/dotfiles/noctalia-plugins"
+enabled  = true
+
+[plugin_settings."nils/keylight"]
+light_ip = "192.168.178.48"
+
+# }}}

@@ -18,6 +18,10 @@ x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/figma=figma-linux.desktop
 x-scheme-handler/livebook=livebook-handler.desktop
 text/x-livebook=livebook-handler.desktop
+application/toml=dev.zed.Zed.desktop
+x-scheme-handler/polypane=polypane.desktop
+x-scheme-handler/nc=com.nextcloud.desktopclient.nextcloud.desktop
+x-scheme-handler/beeper=beepertexts.desktop
 
 [Added Associations]
 x-scheme-handler/http=userapp-Zen-JPDLJ3.desktop;
@@ -30,3 +34,4 @@ application/x-extension-shtml=userapp-Zen-JPDLJ3.desktop;
 application/xhtml+xml=userapp-Zen-JPDLJ3.desktop;
 application/x-extension-xhtml=userapp-Zen-JPDLJ3.desktop;
 application/x-extension-xht=userapp-Zen-JPDLJ3.desktop;
+application/toml=vim.desktop;dev.zed.Zed.desktop;

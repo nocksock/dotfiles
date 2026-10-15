@@ -20,6 +20,32 @@
     "resume_offset=9150464"
   ];
 
+  # Former Windows partition, split in two:
+  # - /data (plain ext4) holds Docker and flatpak data to keep root small
+  # - ~/data (LUKS) is unlocked after /home mounts, using a keyfile on /home
+  fileSystems."/data" = {
+    device = "/dev/disk/by-uuid/c9ffbb91-ed28-466b-a2e0-3bedabee914d";
+    fsType = "ext4";
+  };
+  fileSystems."/var/lib/docker" = {
+    device = "/data/docker";
+    fsType = "none";
+    options = ["bind"];
+  };
+  fileSystems."/var/lib/flatpak" = {
+    device = "/data/flatpak";
+    fsType = "none";
+    options = ["bind"];
+  };
+  environment.etc."crypttab".text = ''
+    home-data UUID=04882266-269a-426e-87b4-8ee8712818d8 /home/.keys/home-data.key luks,nofail
+  '';
+  fileSystems."/home/nr/data" = {
+    device = "/dev/mapper/home-data";
+    fsType = "ext4";
+    options = ["nofail"];
+  };
+
   environment.systemPackages = with pkgs; [
     nvitop
     amdgpu_top
@@ -53,6 +79,16 @@
   services.wivrn.openFirewall = true;
   services.wivrn.autoStart = true;
 
+
+  # Stable, colon-free /dev/dri aliases for AQ_DRM_DEVICES (set in the
+  # Hyprland config): cardN numbering can swap between boots, and the by-path
+  # names contain colons, which AQ_DRM_DEVICES uses as its list separator.
+  # Matching on ID_PATH (not KERNELS) excludes the simple-framebuffer card
+  # that shares the AMD device's PCI address.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="drm", KERNEL=="card*", ENV{ID_PATH}=="pci-0000:c4:00.0", SYMLINK+="dri/nvidia-card"
+    SUBSYSTEM=="drm", KERNEL=="card*", ENV{ID_PATH}=="pci-0000:c5:00.0", SYMLINK+="dri/amd-card"
+  '';
 
   # Keyboard backlight / RGB. The module also ships the D-Bus activated user
   # daemon (openrazer-daemon.service); polychromatic (in systemPackages above)

@@ -319,7 +319,7 @@ binds {
     Alt+Tab        repeat=false hotkey-overlay-title="Goto"  { spawn-sh "nox-menu niri-window-search"; }
     Mod+Alt+C      repeat=false hotkey-overlay-title="Cliboard History" { spawn-sh "clipboard-history"; }
     Mod+Alt+Comma  repeat=false hotkey-overlay-title="Focus or spawn devdocs" { spawn-sh "niri-focus-or-spawn DevDocs"; }
-    Mod+Ctrl+B     repeat=false hotkey-overlay-title="Focus or spawn Brave" { spawn-sh "niri-focus-or-spawn Brave"; }
+    Mod+Ctrl+B     repeat=false hotkey-overlay-title="Focus or spawn Zen" { spawn-sh "niri-focus-or-spawn Zen"; }
     Mod+Ctrl+Comma repeat=false hotkey-overlay-title="Run Obsidian" { spawn "obsidian"; }
     Mod+Ctrl+D     repeat=false hotkey-overlay-title="LazyDocker"  { spawn-sh "kitty -1 lazydocker"; }
     Mod+Ctrl+N     repeat=false hotkey-overlay-title="Notes" { spawn-sh "nox-menu notes '!!'"; }

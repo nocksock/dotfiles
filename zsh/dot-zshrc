@@ -9,19 +9,6 @@ export EDITOR=nvim
 export HOMEBREW_NO_AUTO_UPDATE=1
 export SBOX_DIR="$HOME/sandboxes"
 export SBOX_PATHS="$SBOX_DIR"
-typeset -T TM_PROJECTS tm_projects ':'
-tm_projects=(
-  '~/projects/*'
-  '~/projects/edk/*'
-  '~/projects/studio/*'
-  '~/projects/knubbel/apps/*'
-  '~/projects/knubbel/packages/*'
-  '~/projects/wag/*'
-  '~/dotfiles/*'
-  '~/dotfiles/'
-  '~/.pi/'
-)
-export TM_PROJECTS
 
 # {{{ compinit
 
@@ -179,7 +166,6 @@ if [[ $OSTYPE == darwin* ]]; then
   test -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh \
     && source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
 
-        source $(brew --prefix asdf)/libexec/asdf.sh
 fi
 
 if [[ $OSTYPE == linux-gnu ]]; then
@@ -202,10 +188,7 @@ fi
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
+export PATH="$PATH:$PNPM_HOME/bin"
 # pnpm end
 
 # things that must not be in git
@@ -229,4 +212,3 @@ export PATH="$PATH:/home/nr/.lmstudio/bin"
 # End of LM Studio CLI section
 #
 #
-export PATH="$HOME/.asdf/shims:$PATH"

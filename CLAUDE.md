@@ -16,7 +16,7 @@ This is a personal dotfiles repository managing configurations across multiple s
 ### NixOS System Management
 - `sudo nixos-rebuild switch --flake .#blade` - Rebuild system for the Razer Blade machine
 - `sudo nixos-rebuild switch --flake .#nixos` - Rebuild system for the generic NixOS machine
-- `nix flake update` - Update flake inputs (nixpkgs, home-manager, quickshell, noctalia)
+- `nix flake update` - Update flake inputs (nixpkgs, home-manager, noctalia)
 
 ## Architecture
 
@@ -82,7 +82,7 @@ The `flake.nix` defines two NixOS configurations:
 Both configurations:
 - Use nixpkgs unstable channel
 - Integrate Home Manager as NixOS module
-- Include custom flake inputs (quickshell, noctalia shell)
+- Include custom flake inputs (noctalia shell v5)
 - Have experimental features enabled (nix-command, flakes)
 
 ## Development Patterns

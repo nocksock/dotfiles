@@ -42,6 +42,7 @@ ro "$HOME/.config/git"
 ro "$HOME/.nvm"
 ro "$HOME/.local"
 rw "$HOME/.npm"
+rw "$HOME/Library/pnpm"
 rw "$HOME/.claude"
 rw "$HOME/.claude.json"
 ro "$HOME/go/bin"
@@ -49,6 +50,14 @@ ro "$HOME/go/bin"
 # Secrets that would otherwise leak through the ~/.local bind
 mask "$HOME/.local/share/keyrings"
 mask "$HOME/.local/share/atuin"
+
+# Per-run extras, colon-separated: BWRAP_RO adds read-only binds, BWRAP_MASK
+# hides paths inside them (directories become empty, files become empty).
+hide() { if [ -d "$1" ]; then mask "$1"; elif [ -e "$1" ]; then BINDS+=(--ro-bind /dev/null "$1"); fi; return 0; }
+IFS=: read -ra extra_ro <<< "${BWRAP_RO:-}"
+for p in "${extra_ro[@]}"; do if [ -n "$p" ]; then ro "$p"; fi; done
+IFS=: read -ra extra_mask <<< "${BWRAP_MASK:-}"
+for p in "${extra_mask[@]}"; do if [ -n "$p" ]; then hide "$p"; fi; done
 
 # Start from an empty environment, pass through only what apps need
 ENVS=(--clearenv)

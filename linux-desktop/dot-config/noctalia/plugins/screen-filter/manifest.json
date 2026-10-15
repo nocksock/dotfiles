@@ -1,0 +1,26 @@
+{
+  "id": "screen-filter",
+  "name": "Screen Filter",
+  "version": "1.0.0",
+  "minNoctaliaVersion": "4.0.0",
+  "author": "Nils Riedemann",
+  "license": "MIT",
+  "description": "Toggle Hyprland screen shaders (red tint, CRT, Game Boy, ...) from the bar and tune their constants live from a panel.",
+  "tags": [
+    "Bar",
+    "Panel"
+  ],
+  "entryPoints": {
+    "main": "Main.qml",
+    "barWidget": "BarWidget.qml",
+    "panel": "Panel.qml"
+  },
+  "dependencies": {
+    "plugins": []
+  },
+  "metadata": {
+    "defaultSettings": {
+      "lastShader": "red-filter"
+    }
+  }
+}
