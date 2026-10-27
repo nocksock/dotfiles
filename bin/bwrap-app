@@ -41,9 +41,13 @@ ro "$HOME/.config/git"
 # User tooling
 ro "$HOME/.nvm"
 ro "$HOME/.local"
+rw "$HOME/.local/share/opencode"
+rw "$HOME/.local/state/opencode"
 rw "$HOME/.npm"
 rw "$HOME/Library/pnpm"
 rw "$HOME/.claude"
+rw "$HOME/.opencode"
+rw "$HOME/.config/opencode/"
 rw "$HOME/.claude.json"
 ro "$HOME/go/bin"
 
@@ -61,7 +65,7 @@ for p in "${extra_mask[@]}"; do if [ -n "$p" ]; then hide "$p"; fi; done
 
 # Start from an empty environment, pass through only what apps need
 ENVS=(--clearenv)
-for var in PATH HOME USER SHELL TERM COLORTERM LANG LC_ALL SSH_AUTH_SOCK; do
+for var in PATH HOME USER SHELL TERM COLORTERM LANG LC_ALL SSH_AUTH_SOCK OP_SERVICE_ACCOUNT_TOKEN; do
   [ -n "${!var:-}" ] && ENVS+=(--setenv "$var" "${!var}")
 done
 
