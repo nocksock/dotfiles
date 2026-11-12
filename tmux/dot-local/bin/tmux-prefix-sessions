@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Rename tmux sessions to <prefix>-<name>, prefix taken from the session's start dir.
+# - Path rules below win; unknown paths ask opencode (deepseek flash) for a one-word prefix.
+# - Already-prefixed sessions are skipped; a bare prefix becomes <prefix>-<dir basename>.
+# - Target name taken → session is skipped, never overwritten.
+# Usage: tmux-prefix-sessions [-n]   (-n: dry run, print the renames only)
+
+set -euo pipefail
+
+MODEL=opencode/deepseek-v4.1-flash
+dry=0
+[[ ${1:-} == -n ]] && dry=1
+
+# Most specific first.
+prefix_for_path() {
+    case $1 in
+        "$HOME"/projects/client/pantry | "$HOME"/projects/client/pantry/*) echo pantry ;;
+        "$HOME"/projects/client | "$HOME"/projects/client/*) echo edk ;;
+        "$HOME"/projects/studio | "$HOME"/projects/studio/*) echo studio ;;
+        "$HOME"/projects/oss/* | "$HOME"/oss/*) echo oss ;;
+        "$HOME"/sandboxes/*) echo sandbox ;;
+        "$HOME"/dotfiles | "$HOME"/dotfiles/*) echo dotfiles ;;
+        *) return 1 ;;
+    esac
+}
+
+ask_llm() {
+    local name=$1 path=$2 windows=$3 known=$4
+    opencode run -m "$MODEL" \
+        "Pick a short lowercase prefix (one word, a-z0-9) grouping this tmux session by project.
+Session name: $name
+Start dir: $path
+Windows: $windows
+Prefixes already in use (reuse one if it fits): $known
+Reply with the prefix only." 2>/dev/null \
+        | sed 's/\x1b\[[0-9;]*m//g' | grep -v '^\s*$' | tail -1 \
+        | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9'
+}
+
+mapfile -t sessions < <(tmux list-sessions -F '#{session_name}	#{session_path}')
+known=$(printf '%s\n' "${sessions[@]%%	*}" | grep -o '^[a-z0-9]*-' | tr -d - | sort -u | paste -sd, -)
+
+for row in "${sessions[@]}"; do
+    name=${row%%	*}
+    path=${row#*	}
+
+    if ! prefix=$(prefix_for_path "$path"); then
+        windows=$(tmux list-windows -t "=$name" -F '#{window_name}' | paste -sd, -)
+        prefix=$(ask_llm "$name" "$path" "$windows" "$known")
+        [[ -z $prefix ]] && { echo "skip $name: no prefix from $MODEL" >&2; continue; }
+    fi
+
+    case $name in
+        "$prefix"-*) continue ;;
+        "$prefix") new=$prefix-$(basename "$path" | tr '[:upper:]' '[:lower:]') ;;
+        *) new=$prefix-$name ;;
+    esac
+
+    if tmux has-session -t "=$new" 2>/dev/null; then
+        echo "skip $name: $new exists" >&2
+        continue
+    fi
+
+    echo "$name → $new"
+    ((dry)) || tmux rename-session -t "=$name" "$new"
+done

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Usage: tm-repo-app <cmd> [args...]
+# Focus a window in the current session running <cmd> in the same repo as the
+# current pane, or open a new one there running "<cmd> [args...]".
+# Paths are compared by git toplevel because e.g. lazygit chdirs to the repo root.
+
+cmd_name="$1"
+
+repo_root() {
+    git -C "$1" rev-parse --show-toplevel 2>/dev/null || echo "$1"
+}
+
+dir="$(tmux display-message -p '#{pane_current_path}')"
+target="$(repo_root "$dir")"
+
+while read -r pane cmd path; do
+    if [[ $cmd == "$cmd_name" && $(repo_root "$path") == "$target" ]]; then
+        tmux switch-client -t "$pane"
+        exit 0
+    fi
+done < <(tmux list-panes -s -F '#{pane_id} #{pane_current_command} #{pane_current_path}')
+
+tmux new-window -c "$dir" "$@"
