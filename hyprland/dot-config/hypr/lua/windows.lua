@@ -89,6 +89,15 @@ hl.window_rule({
     size  = "1200 960",
 })
 
+-- float.beans (SUPER + B)
+hl.window_rule({
+    name  = "floatbeans",
+    match = { class = "float.beans" },
+    float = true,
+    size  = "1400 960",
+    center = true,
+})
+
 -- Float note
 hl.window_rule({
     name  = "float-note",
@@ -154,6 +163,22 @@ hl.layer_rule({
     blur_popups  = true,
 })
 
+
+-- Handy recording overlay (XWayland popup): undecorated, never focused, so
+-- the transcription still lands in the window you were typing in
+hl.window_rule({
+    name  = "handy-overlay",
+    match = { class = "^Handy$", initial_title = "^Recording$" },
+    float            = true,
+    pin              = true,
+    no_focus         = true,
+    no_initial_focus = true,
+    border_size      = 0,
+    rounding         = 0,
+    no_shadow        = true,
+    no_blur          = true,
+    no_anim          = true,
+})
 
 -- 1Password
 hl.window_rule({

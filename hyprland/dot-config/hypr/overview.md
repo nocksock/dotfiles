@@ -21,6 +21,8 @@ print: copy area
 super+1-9: focus workspace <n> (pressing the current one goes back to the previous)
 super+[: previous workspace
 super+]: next workspace
+super+(: previous tab
+super+): next tab
 super+alt+c: vicinae clipboard history
 super+apostrophe: rebalance all splits on workspace to 1:1
 super+arrows: focus window left/down/up/right
@@ -114,6 +116,7 @@ super+shift+o: move window out of group
 super+shift+p: wl-mirror the focused monitor
 super+shift+slash: window-switcher (fuzzel, type to search; recent first)
 super+shift+space: fuzzel
+super+slash: keybind overview (fuzzel, type to search; from this file)
 super+space: vicinae
 super+tab: recent window switcher (noctalia; tab/shift+tab/arrows step, release super to pick)
 super+v: toggle float; resize 1200x960

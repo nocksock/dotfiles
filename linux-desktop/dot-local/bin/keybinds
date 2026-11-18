@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# Searchable Hyprland keybind overview, built on fuzzel.
+# Lists the binds from ~/.config/hypr/overview.md (primary layer, hardware keys,
+# events); submap keys are prefixed with the bind that opens the submap.
+set -eu
+
+overview=${1:-$HOME/.config/hypr/overview.md}
+
+awk '
+    /^## / { section = substr($0, 4); next }
+    /^```/ { in_code = !in_code; next }
+    !in_code || section == "" || NF == 0 { next }
+    /^[^ ]/ {
+        parent = $0; sub(/:.*/, "", parent)
+        print; next
+    }
+    { sub(/^ +/, ""); sub(/; reset$/, ""); print parent " › " $0 }
+' "$overview" \
+    | fuzzel --dmenu --prompt "keys > " --width 90 --lines 25 >/dev/null || true

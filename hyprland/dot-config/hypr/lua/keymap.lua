@@ -71,6 +71,30 @@ local toggle_aside = function()
     end
 end
 
+-- Pseudo-tile the active window at a comfortable size (SUPER + C)
+local comfortable_pseudo = function()
+    hl.dispatch(hl.dsp.window.pseudo({ action = "set" }))
+    hl.dispatch(hl.dsp.window.resize({ x = "1536", y = "1080" }))
+    hl.dispatch(hl.dsp.window.center())
+end
+
+-- Toggle a special workspace; if it has no windows, start a kitty in ~/dotfiles
+-- there and pseudo-tile it like SUPER + P, SUPER + C would
+local toggle_special_term = function(name)
+    local workspace = hl.get_workspace("special:" .. name)
+    hl.dispatch(hl.dsp.workspace.toggle_special(name))
+    if workspace and workspace.windows > 0 then return end
+
+    local subscription
+    subscription = hl.on("window.open", function(window)
+        if window.class ~= "kitty" then return end
+        subscription:remove()
+        hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+        comfortable_pseudo()
+    end)
+    hl.dispatch(hl.dsp.exec_cmd("kitty --directory ~/dotfiles"))
+end
+
 -- Cursor zoom, never below 1 (`hyprctl keyword` doesn't work with the Lua config)
 local zoom_by = function(factor)
     local zoom = hl.get_config("cursor.zoom_factor") * factor
@@ -107,6 +131,19 @@ hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd("vicinae vicinae://extensions/vicinae
 hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/nox-menu"))
 hl.bind("SUPER + Backslash", hl.dsp.exec_cmd("1password"))
 hl.bind("SUPER + CTRL + D", hl.dsp.exec_cmd("kitty lazydocker"))
+-- Beans TUI for ~/projects/studio: close if focused, else focus or spawn
+hl.bind("SUPER + B", function()
+    local active = hl.get_active_window()
+    if active and active.class == "float.beans" then
+        return hl.dispatch(hl.dsp.window.close())
+    end
+    for _, w in ipairs(hl.get_windows()) do
+        if w.class == "float.beans" then
+            return hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+        end
+    end
+    hl.dispatch(hl.dsp.exec_cmd("kitty -o confirm_os_window_close=0 --class float.beans --directory ~/projects/studio ~/go/bin/beans tui"))
+end)
 hl.bind("SUPER + CTRL + M", hl.dsp.exec_cmd("kitty --class float.md -e wiremix"))
 hl.bind("SUPER + SHIFT + Comma", hl.dsp.exec_cmd("~/.local/bin/handy --toggle-transcription"))
 hl.bind("SUPER + Delete", noctalia("notification-clear-active"))
@@ -164,11 +201,7 @@ end)
 hl.bind("SUPER + P", hl.dsp.window.pseudo())
 
 -- comfortable size for pseudo-tiling
-hl.bind("SUPER + C", function()
-    hl.dispatch(hl.dsp.window.pseudo({ action = "set" }))
-    hl.dispatch(hl.dsp.window.resize({ x = "1536", y = "1080" }))
-    hl.dispatch(hl.dsp.window.center())
-end)
+hl.bind("SUPER + C", comfortable_pseudo)
 
 -- Resize
 -- TODO: hl.dsp.window.resize requires both x and y as valid resize values
@@ -250,10 +283,17 @@ hl.bind("SUPER + SHIFT + O", hl.dsp.window.move({ out_of_group = true }))
 -- cycle and reorder tabs, mirrors SUPER + [ ] for workspaces
 hl.bind("SUPER + SHIFT + BracketLeft", hl.dsp.group.prev())
 hl.bind("SUPER + SHIFT + BracketRight", hl.dsp.group.next())
+
+hl.bind("SUPER + BracketLeft", hl.dsp.focus({workspace= "-1"}))
+hl.bind("SUPER + BracketRight", hl.dsp.focus({workspace= "+1"}))
+
+-- same on the paren keys
+hl.bind("SUPER + SHIFT + 9", hl.dsp.group.prev())
+hl.bind("SUPER + SHIFT + 0", hl.dsp.group.next())
 hl.bind("SUPER + CTRL + BracketLeft", hl.dsp.group.move_window({ forward = false }))
 hl.bind("SUPER + CTRL + BracketRight", hl.dsp.group.move_window({ forward = true }))
 
-for i = 0, 9 do
+for i = 1, 8 do
     hl.bind("SUPER + SHIFT + " .. i, function() focus_tab(i) end)
 end
 
@@ -306,13 +346,13 @@ for i = 1, 9 do
     hl.bind("SUPER + CTRL + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
-hl.bind("SUPER + BracketLeft", hl.dsp.focus({ workspace = "-1" }))
-hl.bind("SUPER + BracketRight", hl.dsp.focus({ workspace = "+1" }))
+-- hl.bind("SUPER + BracketLeft", hl.dsp.focus({ workspace = "-1" }))
+-- hl.bind("SUPER + BracketRight", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("SUPER + Escape", toggle_aside) -- same location on the k6
 
 -- Special workspaces
 hl.bind("SUPER + Semicolon", hl.dsp.workspace.toggle_special("term"))
-hl.bind("SUPER + Comma", hl.dsp.workspace.toggle_special("term"))
+hl.bind("SUPER + Comma", function() toggle_special_term("term") end)
 hl.bind("SUPER + CTRL + Comma", hl.dsp.window.move({ workspace = "special:term", silent = true }))
 
 hl.bind("SUPER + Period", hl.dsp.workspace.toggle_special("notes"))
@@ -337,6 +377,9 @@ end)
 -- searchable variant in fuzzel
 hl.bind("SUPER + SHIFT + Slash", hl.dsp.exec_cmd("~/.local/bin/window-switcher"))
 
+-- searchable keybind overview (from ../overview.md)
+hl.bind("SUPER + Slash", hl.dsp.exec_cmd("~/.local/bin/keybinds"))
+
 -- }}}
 
 -- Screenshots and screen {{{
@@ -346,6 +389,14 @@ hl.bind("SUPER + SHIFT + Slash", hl.dsp.exec_cmd("~/.local/bin/window-switcher")
 -- ~/Pictures/screenshots.
 local screenshot = function(mode, target)
     return hl.dsp.exec_cmd("~/.local/bin/noctalia-screenshot " .. mode .. " " .. target)
+end
+
+-- Screen recording through Noctalia's screen_recorder plugin (gpu-screen-recorder,
+-- saved to ~/Videos/Recordings). Toggles, so the same key stops any recording.
+-- The submap overlay is closed first so it doesn't end up in the first frames.
+local record = function(source)
+    return hl.dsp.exec_cmd("noctalia msg panel-close nils/submap:panel; "
+        .. "noctalia msg plugin noctalia/screen_recorder:service all toggle " .. source)
 end
 
 hl.bind("SUPER + S", hl.dsp.submap("screenshots"))
@@ -362,6 +413,8 @@ hl.define_submap("screenshots", "reset", function()
         bind("CTRL + " .. key, nil, screenshot("copy", target))
         bind("ALT + " .. key, nil, screenshot("save", target))
     end
+    bind("R", "record region (again: stop)", record("region"))
+    bind("SHIFT + R", "record monitor (again: stop)", record("focused"))
     bind("Escape", nil, hl.dsp.submap("reset"))
 end)
 
@@ -417,8 +470,19 @@ hl.bind("switch:Lid Switch", noctalia("session lock"), { locked = true })
 -- working: closed (switch on) -> disable eDP-2; open (switch off) -> restore it.
 -- desc-based via the monitors module so it follows the panel, not a connector name.
 -- Restores the same rule as monitors.lua.
+--
+-- Only disable the panel when an external is attached. Without one, logind
+-- suspends on lid close and the "lid opened" event arrives mid-resume, where
+-- Hyprland can miss it -> panel stays disabled, no outputs, black screen.
 local laptop_desc = "desc:" .. monitors.LAPTOP
+local has_external = function()
+    for _, m in ipairs(hl.get_monitors()) do
+        if not m.description:find(monitors.LAPTOP, 1, true) then return true end
+    end
+    return false
+end
 hl.bind("switch:on:Lid Switch", function()
+    if not has_external() then return end
     hl.monitor({ output = laptop_desc, disabled = true })
 end, { locked = true })
 hl.bind("switch:off:Lid Switch", function()
