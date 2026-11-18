@@ -3,7 +3,8 @@ local baggage = require "baggage"
     'https://github.com/neovim/nvim-lspconfig',
     'https://github.com/williamboman/mason.nvim',
     'https://github.com/elixir-tools/elixir-tools.nvim',
-    'https://github.com/hrsh7th/cmp-nvim-lsp'
+    'https://github.com/hrsh7th/cmp-nvim-lsp',
+    'https://github.com/ray-x/lsp_signature.nvim'
   }
 
 local lspconfig = require 'lspconfig'
@@ -21,6 +22,9 @@ require 'mason'.setup {
     "pyright",
     "rust_analyzer",
     "sourcekit",
+    "ols",
     "tailwindcss",
   }
 }
+
+require "lsp_signature".setup({})
