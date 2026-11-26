@@ -89,7 +89,9 @@
   };
 
   # Hardware
-  hardware.opentabletdriver.enable = true;
+  # Kernel wacom driver + libinput (Cintiq pen/touch, Intuos over BT).
+  # opentabletdriver blacklists the wacom module and handles Cintiqs poorly.
+  hardware.opentabletdriver.enable = false;
 
   # Core system packages
   environment.systemPackages = with pkgs; [
@@ -115,6 +117,7 @@
     hyprpolkitagent
 
     gpu-screen-recorder
+    slurp
   ];
 
 

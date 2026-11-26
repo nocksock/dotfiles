@@ -7,6 +7,7 @@ M.LAPTOP = "Samsung Display Corp. ATNA40CU05-0"
 M.DELL = "Dell Inc. DELL U2515H 9X2VY5C71BTL"
 M.LG = "LG Electronics LG ULTRAWIDE 0x00012CF1"
 M.EDK = "NEC Corporation EA273WMi 77307568NB"
+M.CINTIQ = "Wacom Tech Wacom DTH246 6FQ21P1000198"
 M.EXTERNAL = M.LG
 
 -- Built-in display. 2880x1800 @ 1.5 -> 1920x1200 logical.
@@ -36,6 +37,15 @@ hl.monitor({
     output   = "desc:" .. M.LG,
     mode     = "preferred",
     position = "0x0",
+    scale    = 1,
+})
+
+-- Wacom Cintiq pen display: sits physically below the LG, centered.
+-- x = (3440 - 2560) / 2 = 440, y = LG height.
+hl.monitor({
+    output   = "desc:" .. M.CINTIQ,
+    mode     = "preferred",
+    position = "440x1440",
     scale    = 1,
 })
 
