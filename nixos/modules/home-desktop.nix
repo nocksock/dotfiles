@@ -27,11 +27,13 @@
   mkApp = {
     name,
     appImage,
+    args ? "",
+    icon ? null,
   }: {
-    inherit name;
+    inherit name icon;
     type = "Application";
     terminal = false;
-    exec = "${pkgs.appimage-run}/bin/appimage-run ${appImage}";
+    exec = "${pkgs.appimage-run}/bin/appimage-run ${appImage} ${args}";
   };
 
 in {
@@ -260,7 +262,17 @@ in {
         digikam
         (blender.override { cudaSupport = true; })
         darktable
-        krita
+        # Krita forces XWayland (xcb) by default, where pen coordinates are
+        # scaled against the whole multi-monitor X screen: brush centre drifts
+        # from the Cintiq pen tip toward the edges. Native Wayland fixes it.
+        (symlinkJoin {
+          name = "krita-wayland";
+          paths = [krita];
+          nativeBuildInputs = [makeWrapper];
+          postBuild = ''
+            wrapProgram $out/bin/krita --set QT_QPA_PLATFORM wayland
+          '';
+        })
 
         # Communication
         discord
@@ -293,6 +305,30 @@ in {
     };
 
     programs.starship.enable = true;
+
+    # Global flatpak override: nix-wrapped launchers (vicinae) export
+    # QT_PLUGIN_PATH pointing at nixpkgs Qt. Flatpaks with host filesystem
+    # access (OBS) then load e.g. nixpkgs' Qt 6.10 libxdg-shell.so into their
+    # own Qt 6.11 and segfault in QWaylandXdgSurface::requestActivate.
+    # Managed here, so `flatpak override --user` (global) can no longer edit it.
+    xdg.dataFile."flatpak/overrides/global".text = ''
+      [Environment]
+      QT_PLUGIN_PATH=
+      NIXPKGS_QT6_QML_IMPORT_PATH=
+
+      [Context]
+      unset-environment=QT_PLUGIN_PATH;NIXPKGS_QT6_QML_IMPORT_PATH;
+    '';
+
+    # PhotoCraft (egui/winit) doesn't bind zwp_tablet_v2, and Hyprland's
+    # fallback for such clients only emulates pointer motion (no frame, no
+    # button) — pen taps on the Cintiq never click. XWayland converts the
+    # tablet to core pointer events, so force X11. fallback-x11 must be
+    # dropped too, or flatpak withholds DISPLAY.
+    xdg.dataFile."flatpak/overrides/ai.storyteller.photocraft".text = ''
+      [Context]
+      sockets=x11;!wayland;!fallback-x11;
+    '';
 
     xdg.desktopEntries = {
       # reminder: there is ./icons/get-icon.sh <url>
@@ -368,6 +404,22 @@ in {
       horse = mkApp {
         name = "Horse";
         appImage = "${config.home.homeDirectory}/.local/bin/Horse-0.75.2-x64.AppImage";
+      };
+
+      t3code = mkApp {
+        name = "T3 Code";
+        appImage = "${config.home.homeDirectory}/.local/bin/T3-Code.AppImage";
+        args = "--enable-unsafe-webgpu --enable-webgpu-developer-features";
+        icon = ./icons/t3code.png;
+      };
+
+      # via the wrapper, which picks the newest Handy_*.AppImage
+      handy = {
+        name = "Handy";
+        type = "Application";
+        terminal = false;
+        exec = "${config.home.homeDirectory}/.local/bin/handy";
+        icon = ./icons/handy.png;
       };
 
       btop = {

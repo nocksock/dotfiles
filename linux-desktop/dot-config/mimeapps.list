@@ -22,6 +22,7 @@ application/toml=dev.zed.Zed.desktop
 x-scheme-handler/polypane=polypane.desktop
 x-scheme-handler/nc=com.nextcloud.desktopclient.nextcloud.desktop
 x-scheme-handler/beeper=beepertexts.desktop
+x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 
 [Added Associations]
 x-scheme-handler/http=userapp-Zen-JPDLJ3.desktop;
