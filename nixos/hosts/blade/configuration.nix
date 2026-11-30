@@ -20,6 +20,10 @@
     "resume_offset=9150464"
   ];
 
+  # Allow all magic SysRq functions, so a wedged display can still be rebooted
+  # cleanly with Alt+SysRq+REISUB instead of holding the power button.
+  boot.kernel.sysctl."kernel.sysrq" = 1;
+
   # Former Windows partition, split in two:
   # - /data (plain ext4) holds Docker and flatpak data to keep root small
   # - ~/data (LUKS) is unlocked after /home mounts, using a keyfile on /home
