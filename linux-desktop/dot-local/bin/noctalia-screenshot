@@ -35,6 +35,17 @@ fi
 mode="${1:?usage: noctalia-screenshot <copy|save|edit> <region|monitor|all>}"
 target="${2:?usage: noctalia-screenshot <copy|save|edit> <region|monitor|all>}"
 
+# Hyprland's submap overlay (noctalia-plugins/submap) closes on the submap reset,
+# which races this capture. Close it here and wait until its layer is gone.
+panel_open() {
+    hyprctl layers -j | jq -e '[.. | objects | select(.namespace? == "noctalia-panel")] | length > 0' > /dev/null
+}
+if panel_open; then
+    noctalia msg panel-close nils/submap:panel > /dev/null
+    i=0
+    while panel_open && [ "$i" -lt 25 ]; do sleep 0.02; i=$((i + 1)); done
+fi
+
 echo "$mode" > "$flag"
 case "$target" in
     region)  noctalia msg screenshot-region ;;

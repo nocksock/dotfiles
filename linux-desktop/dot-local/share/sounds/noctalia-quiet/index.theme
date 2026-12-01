@@ -1,0 +1,12 @@
+[Sound Theme]
+Name=Noctalia Quiet
+Comment=freedesktop sounds minus the power plug/unplug chimes
+# Noctalia derives "plugged" from the battery state, which flips between
+# discharging and fully-charged every UPower poll (30 s) on the Blade at full
+# charge while still on AC. Each flip played a chime, which woke the Scarlett
+# 4i4 and clicked its output relay.
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

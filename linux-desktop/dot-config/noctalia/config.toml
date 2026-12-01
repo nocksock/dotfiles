@@ -7,6 +7,11 @@ font_family = "IBM Plex Sans"
 # vicinae + cliphist own the clipboard
 clipboard_enabled = false
 
+# Snappier panels; also keeps the submap overlay's close short before
+# noctalia-screenshot captures.
+[shell.animation]
+speed = 3.0
+
 # Always copies; ~/.local/bin/noctalia-screenshot decides per capture whether
 # the hook also saves (to `directory`) or opens the editor (super+s submap).
 [shell.screenshot]
@@ -71,6 +76,12 @@ follow_focused_output = true
 
 [osd]
 follow_focused_output = true
+
+# Same as freedesktop but with the power plug/unplug chimes disabled: noctalia
+# reads the battery state, which flaps at full charge on AC every 30 s.
+# Theme lives in ~/.local/share/sounds/noctalia-quiet.
+[audio]
+sound_theme = "noctalia-quiet"
 
 # }}}
 
