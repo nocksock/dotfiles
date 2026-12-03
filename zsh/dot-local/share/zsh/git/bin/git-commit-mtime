@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# git-commit-mtime: commit paths, dated by their latest modification time.
+#
+# usage: git commit-mtime <path>... [-m <message>] [extra git-commit args...]
+#
+# Leading arguments up to the first one starting with "-" are paths.
+# For a file, uses that file's mtime. For a directory, uses the newest mtime
+# among its modified/untracked files (unchanged files are ignored). With
+# several paths, the newest of all wins.
+# Only the given paths are committed; anything else already staged is left alone.
+set -euo pipefail
+
+die() { echo "git-commit-mtime: $*" >&2; exit 1; }
+
+paths=()
+while [[ $# -gt 0 && $1 != -* ]]; do paths+=("$1"); shift; done
+[[ ${#paths[@]} -ge 1 ]] || die "usage: git commit-mtime <path>... [-m <message>] [git-commit args...]"
+
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git repository"
+
+mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" # GNU, then BSD/macOS
+}
+
+latest=0
+consider() {
+  local t
+  t=$(mtime "$1")
+  if (( t > latest )); then latest=$t; fi
+}
+
+for target in "${paths[@]}"; do
+  if [[ -d $target ]]; then
+    while IFS= read -r -d '' f; do
+      [[ -e $f ]] && consider "$f" # deleted files have no mtime
+    done < <(git ls-files -z --modified --others --exclude-standard -- "$target")
+  elif [[ -e $target ]]; then
+    consider "$target"
+  elif ! git ls-files --error-unmatch -- "$target" >/dev/null 2>&1; then
+    die "no such path: $target"
+  fi
+done
+(( latest > 0 )) || die "no changed files with an mtime in: ${paths[*]}"
+
+date_iso=$(date -d "@$latest" --iso-8601=seconds 2>/dev/null || date -r "$latest" +%Y-%m-%dT%H:%M:%S%z)
+
+git add -A -- "${paths[@]}"
+git diff --cached --quiet -- "${paths[@]}" && die "nothing to commit for: ${paths[*]}"
+
+echo "committing ${paths[*]} dated $date_iso"
+GIT_AUTHOR_DATE="@$latest" GIT_COMMITTER_DATE="@$latest" \
+  git commit "$@" -- "${paths[@]}"
